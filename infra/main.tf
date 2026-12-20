@@ -6,7 +6,7 @@ resource "random_string" "suffix" {
 
 resource "azurerm_resource_group" "demo" {
   name     = "rg-demo-reviewer"
-  location = "eastus"
+  location = "eastus2"
 }
 
 resource "azurerm_network_security_group" "demo" {
