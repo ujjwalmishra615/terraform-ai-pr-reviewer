@@ -1,13 +1,26 @@
-stages:
-  - validate
+trigger:
+  branches:
+    include:
+      - main
 
-validate:
-  stage: validate
-  image:
-    name: hashicorp/terraform:latest
-    entrypoint: [""]
-  script:
-    - cd infra
-    - terraform init -backend=false
-    - terraform fmt -check
-    - terraform validate
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - bash: |
+      set -euo pipefail
+      mkdir -p /tmp/terraform
+      curl -fsSL \
+        "https://releases.hashicorp.com/terraform/1.17.3/terraform_1.17.3_linux_amd64.zip" \
+        -o /tmp/terraform.zip
+      unzip -o /tmp/terraform.zip -d /tmp/terraform
+      sudo install -m 0755 /tmp/terraform/terraform /usr/local/bin/terraform
+      terraform version
+    displayName: Install Terraform 1.17.3
+
+  - bash: |
+      set -euo pipefail
+      terraform -chdir=infra init -backend=false
+      terraform -chdir=infra fmt -check
+      terraform -chdir=infra validate
+    displayName: Validate Terraform
