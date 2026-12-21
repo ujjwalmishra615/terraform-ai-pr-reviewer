@@ -1,0 +1,13 @@
+stages:
+  - validate
+
+validate:
+  stage: validate
+  image:
+    name: hashicorp/terraform:latest
+    entrypoint: [""]
+  script:
+    - cd infra
+    - terraform init -backend=false
+    - terraform fmt -check
+    - terraform validate
