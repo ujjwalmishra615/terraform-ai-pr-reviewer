@@ -24,3 +24,14 @@ steps:
       terraform -chdir=infra fmt -check
       terraform -chdir=infra validate
     displayName: Validate Terraform
+
+  - task: AzureCLI@2
+    displayName: Verify read-only Azure connection
+    inputs:
+      azureSubscription: sc-azure-ai-project
+      scriptType: bash
+      scriptLocation: inlineScript
+      inlineScript: |
+        set -euo pipefail
+        az account show --output none
+        az group show --name "rg-demo-reviewer" --query name --output tsv
