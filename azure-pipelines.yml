@@ -26,12 +26,15 @@ steps:
     displayName: Validate Terraform
 
   - task: AzureCLI@2
-    displayName: Verify read-only Azure connection
+    displayName: Plan and mock-review Terraform
     inputs:
       azureSubscription: sc-azure-ai-project
       scriptType: bash
       scriptLocation: inlineScript
       inlineScript: |
         set -euo pipefail
-        az account show --output none
-        az group show --name "rg-aiproject-eu-01" --query name --output tsv 
+        export ARM_USE_CLI=true
+        export TF_VAR_subscription_id="$(az account show --query id --output tsv)"
+        terraform -chdir=infra plan -input=false -out=tfplan
+        terraform -chdir=infra show -json tfplan > infra/plan.json
+        MODEL_PROVIDER=mock python3 reviewer/review_plan.py infra/plan.json

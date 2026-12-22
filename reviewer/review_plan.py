@@ -20,7 +20,7 @@ def reduce_plan(plan):
     changes = []
     for rc in plan.get("resource_changes", [])[:MAX_CHANGES]:
         change = rc["change"]
-        if change["actions"] == ["no-op"]:
+        if rc.get("mode") == "data" or change["actions"] == ["no-op"]:
             continue
         after = change.get("after") or {}
         sensitive = change.get("after_sensitive") or {}
