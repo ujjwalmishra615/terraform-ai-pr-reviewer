@@ -26,7 +26,7 @@ steps:
     displayName: Validate Terraform
 
   - task: AzureCLI@2
-    displayName: Plan and mock-review Terraform
+    displayName: Plan and AI-review Terraform
     inputs:
       azureSubscription: sc-azure-ai-project
       scriptType: bash
@@ -37,6 +37,9 @@ steps:
         export TF_VAR_subscription_id="$(az account show --query id --output tsv)"
         terraform -chdir=infra plan -input=false -out=tfplan
         terraform -chdir=infra show -json tfplan > infra/plan.json
-        MODEL_PROVIDER=mock python3 reviewer/review_plan.py infra/plan.json
+        MODEL_PROVIDER=azure-openai python3 reviewer/review_plan.py infra/plan.json
     env:
       SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+      AZURE_OPENAI_ENDPOINT: $(AZURE_OPENAI_ENDPOINT)
+      AZURE_OPENAI_DEPLOYMENT: $(AZURE_OPENAI_DEPLOYMENT)
+      AZURE_OPENAI_API_KEY: $(AZURE_OPENAI_API_KEY)

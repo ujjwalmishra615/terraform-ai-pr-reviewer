@@ -68,7 +68,7 @@ def call_mock(messages):
 def call_azure_openai(messages):
     endpoint = os.environ["AZURE_OPENAI_ENDPOINT"].rstrip("/")
     deployment = os.environ["AZURE_OPENAI_DEPLOYMENT"]
-    version = os.environ.get("AZURE_OPENAI_API_VERSION", "2025-04-01-preview")
+    version = os.environ.get("AZURE_OPENAI_API_VERSION") or "2025-04-01-preview"
     if endpoint.endswith("/openai/v1"):
         url = f"{endpoint}/chat/completions"
     else:
