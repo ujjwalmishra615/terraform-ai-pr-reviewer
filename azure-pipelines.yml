@@ -38,3 +38,5 @@ steps:
         terraform -chdir=infra plan -input=false -out=tfplan
         terraform -chdir=infra show -json tfplan > infra/plan.json
         MODEL_PROVIDER=mock python3 reviewer/review_plan.py infra/plan.json
+    env:
+      SYSTEM_ACCESSTOKEN: $(System.AccessToken)

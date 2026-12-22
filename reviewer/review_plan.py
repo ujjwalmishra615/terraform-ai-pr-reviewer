@@ -4,6 +4,7 @@ import json
 import os
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 
 MAX_CHANGES = 50
@@ -135,19 +136,46 @@ def format_comment(review):
 
 
 def post_comment(text):
-    token = os.environ.get("GITLAB_API_TOKEN")
-    iid = os.environ.get("CI_MERGE_REQUEST_IID")
-    if not (token and iid):
-        print(text)  # local run: just print
+    pull_request_id = os.environ.get("SYSTEM_PULLREQUEST_PULLREQUESTID")
+    if not pull_request_id:
+        print(text)
         return
-    url = f"{os.environ['CI_API_V4_URL']}/projects/{os.environ['CI_PROJECT_ID']}/merge_requests/{iid}/notes"
+
+    required = {
+        "SYSTEM_ACCESSTOKEN": os.environ.get("SYSTEM_ACCESSTOKEN"),
+        "SYSTEM_COLLECTIONURI": os.environ.get("SYSTEM_COLLECTIONURI"),
+        "SYSTEM_TEAMPROJECT": os.environ.get("SYSTEM_TEAMPROJECT"),
+        "BUILD_REPOSITORY_ID": os.environ.get("BUILD_REPOSITORY_ID"),
+    }
+    missing = [name for name, value in required.items() if not value]
+    if missing:
+        sys.exit(f"Cannot post Azure DevOps PR comment; missing: {', '.join(missing)}")
+
+    collection = required["SYSTEM_COLLECTIONURI"].rstrip("/")
+    project = urllib.parse.quote(required["SYSTEM_TEAMPROJECT"], safe="")
+    repository_id = urllib.parse.quote(required["BUILD_REPOSITORY_ID"], safe="")
+    url = (
+        f"{collection}/{project}/_apis/git/repositories/{repository_id}"
+        f"/pullRequests/{pull_request_id}/threads?api-version=7.1"
+    )
+    body = {
+        "comments": [{"parentCommentId": 0, "content": text, "commentType": 1}],
+        "status": 1,
+    }
     req = urllib.request.Request(
         url,
-        data=json.dumps({"body": text}).encode(),
-        headers={"Content-Type": "application/json", "PRIVATE-TOKEN": token},
+        data=json.dumps(body).encode(),
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {required['SYSTEM_ACCESSTOKEN']}",
+        },
     )
-    urllib.request.urlopen(req, timeout=30).close()
-    print("Comment posted to merge request", iid)
+    try:
+        urllib.request.urlopen(req, timeout=30).close()
+    except urllib.error.HTTPError as error:
+        detail = error.read().decode(errors="replace")[:500]
+        sys.exit(f"Azure DevOps PR comment failed: HTTP {error.code}: {detail}")
+    print("Review posted to Azure DevOps pull request", pull_request_id)
 
 
 def main():
