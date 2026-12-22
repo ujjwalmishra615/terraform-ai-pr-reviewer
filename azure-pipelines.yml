@@ -34,4 +34,4 @@ steps:
       inlineScript: |
         set -euo pipefail
         az account show --output none
-        az group show --name "rg-demo-reviewer" --query name --output tsv
+        az group show --name "rg-aiproject-eu-01" --query name --output tsv 
