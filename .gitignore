@@ -3,3 +3,8 @@
 tfplan
 infra/plan.json
 *.tfvars
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
